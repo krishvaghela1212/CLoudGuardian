@@ -1,4 +1,21 @@
-node_modules
+# Dependencies
+node_modules/
+
+# Environment variables and secrets
 .env
+.env.*
+!.env.example
+
+# Frontend build output
+client/dist/
+
+# Logs
+*.log
+server/logs/
+
+# OS files
+.DS_Store
+Thumbs.db
+
 aws-sts-authentication
 multi-tenant-saas-refactor
