@@ -333,7 +333,33 @@ const CloudConnections = () => {
     }
   }, []);
 
-  useEffect(() => { fetchConnections(); }, [fetchConnections]);
+  useEffect(() => {
+  let cancelled = false;
+
+  const loadConnections = async () => {
+    try {
+      const response = await listConnections();
+
+      if (!cancelled) {
+        setConnections(response.data.data);
+      }
+    } catch {
+      if (!cancelled) {
+        setError("Failed to load cloud connections.");
+      }
+    } finally {
+      if (!cancelled) {
+        setLoading(false);
+      }
+    }
+  };
+
+  void loadConnections();
+
+  return () => {
+    cancelled = true;
+  };
+}, []);
 
   const handleDelete = async (id) => {
     if (!window.confirm('Delete this cloud connection? This cannot be undone.')) return;
@@ -352,7 +378,7 @@ const CloudConnections = () => {
     setTestingId(id);
     setTestResults((prev) => ({ ...prev, [id]: null }));
     try {
-      const res = await testConnection(id);
+      await testConnection(id);
       setTestResults((prev) => ({ ...prev, [id]: { success: true } }));
       // Refresh to show new status
       fetchConnections();

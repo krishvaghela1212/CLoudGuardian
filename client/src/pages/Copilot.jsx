@@ -1,4 +1,8 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, {
+  useState,
+  useEffect,
+  useRef,
+} from "react";
 import { ArrowLeft, Send, Bot, User, Loader2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import api from "../services/api";
@@ -10,26 +14,38 @@ const Copilot = () => {
   const messagesEndRef = useRef(null);
   const navigate = useNavigate();
 
-  useEffect(() => {
-    fetchHistory();
-  }, []);
+  
+useEffect(() => {
+  let cancelled = false;
 
-  useEffect(() => {
-    scrollToBottom();
-  }, [messages, isLoading]);
-
-  const fetchHistory = async () => {
+  const loadHistory = async () => {
     try {
       const res = await api.get("/api/copilot/history");
-      setMessages(res.data.data);
+
+      if (!cancelled) {
+        setMessages(res.data.data);
+      }
     } catch (error) {
-      console.error("Failed to fetch chat history", error);
+      if (!cancelled) {
+        console.error("Failed to fetch chat history", error);
+      }
     }
   };
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  void loadHistory();
+
+  return () => {
+    cancelled = true;
   };
+}, []);
+
+useEffect(() => {
+  messagesEndRef.current?.scrollIntoView({
+    behavior: "smooth",
+  });
+}, [messages, isLoading]);
+
+ 
 
   const handleSubmit = async (e) => {
     e.preventDefault();

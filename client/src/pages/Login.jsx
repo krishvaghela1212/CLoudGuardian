@@ -97,7 +97,7 @@ const Login = () => {
               Welcome back
             </h2>
             <p className="text-muted text-base">
-              Don't have an account?{" "}
+              Don&apos;t have an account?{" "}
               <Link
                 to="/register"
                 className="text-primary font-semibold hover:text-secondary transition-colors"

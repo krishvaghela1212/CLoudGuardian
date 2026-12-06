@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { io } from "socket.io-client";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import {
@@ -28,7 +28,7 @@ const STEPS_SEQUENCE = [
 ];
 
 const Scanner = () => {
-  const [socket, setSocket] = useState(null);
+  const socketRef = useRef(null);
   const [isConnected, setIsConnected] = useState(false);
   const [currentStep, setCurrentStep] = useState(null);
   const [scanStatus, setScanStatus] = useState("idle"); // idle, scanning, completed, error
@@ -55,7 +55,7 @@ const Scanner = () => {
       reconnectionDelay: 1000,
     });
 
-    setSocket(newSocket);
+    socketRef.current = newSocket;
 
     newSocket.on("connect", () => {
       setIsConnected(true);
@@ -82,8 +82,9 @@ const Scanner = () => {
     });
 
     return () => {
-      newSocket.disconnect();
-    };
+       socketRef.current = null;
+       newSocket.disconnect();
+};
   }, []);
 
   // Fetch connections on mount
@@ -102,7 +103,7 @@ const Scanner = () => {
           const connected = conns.find((c) => c.status === "CONNECTED");
           setSelectedConnectionId(connected ? connected._id : conns[0]._id);
         }
-      } catch (err) {
+      } catch {
         setErrorMessage("Failed to load cloud connections.");
       } finally {
         setLoadingConnections(false);
@@ -112,23 +113,25 @@ const Scanner = () => {
   }, [location.state]);
 
   const startScan = () => {
-    if (!selectedConnectionId) {
-      setErrorMessage("Please select a cloud connection first.");
-      return;
-    }
+  if (!selectedConnectionId) {
+    setErrorMessage("Please select a cloud connection first.");
+    return;
+  }
 
-    if (socket && isConnected) {
-      setScanStatus("scanning");
-      setScanData(null);
-      setErrorMessage("");
-      setCurrentStep(STEPS_SEQUENCE[0]); // Optimistic update
-      socket.emit("start_scan", {
-        userId: user?._id,
-        connectionId: selectedConnectionId,
-      });
-    }
-  };
+  const activeSocket = socketRef.current;
 
+  if (activeSocket && isConnected) {
+    setScanStatus("scanning");
+    setScanData(null);
+    setErrorMessage("");
+    setCurrentStep(STEPS_SEQUENCE[0]);
+
+    activeSocket.emit("start_scan", {
+      userId: user?._id,
+      connectionId: selectedConnectionId,
+    });
+  }
+};
   // Helper to determine step icon and styling
   const getStepStatus = (stepName) => {
     if (scanStatus === "idle") return { state: "pending", color: "text-muted" };

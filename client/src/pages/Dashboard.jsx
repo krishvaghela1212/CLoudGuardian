@@ -1,4 +1,8 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, {
+  useEffect,
+  useState,
+  useRef,
+} from "react";
 import { useAuth } from "../context/AuthContext";
 import {
   LogOut,
@@ -38,23 +42,34 @@ const Dashboard = () => {
 
   const dashboardRef = useRef(null);
 
-  useEffect(() => {
-    fetchLatestReport();
-  }, []);
 
-  const fetchLatestReport = async () => {
+useEffect(() => {
+  let cancelled = false;
+
+  const loadLatestReport = async () => {
     try {
       const res = await api.get("/api/reports/latest");
-      setReport(res.data.data);
+
+      if (!cancelled) {
+        setReport(res.data.data);
+      }
     } catch (err) {
-      // 404 is expected if no report exists yet
-      if (err.response?.status !== 404) {
+      if (!cancelled && err.response?.status !== 404) {
         setError("Failed to load dashboard data.");
       }
     } finally {
-      setLoading(false);
+      if (!cancelled) {
+        setLoading(false);
+      }
     }
   };
+
+  void loadLatestReport();
+
+  return () => {
+    cancelled = true;
+  };
+}, []);
 
   const handleLogout = () => {
     logout();
@@ -220,7 +235,7 @@ const Dashboard = () => {
               Welcome to CloudGuardian AI
             </h2>
             <p className="text-muted max-w-md mx-auto mb-8">
-              It looks like you haven't run any AWS scans yet. Run your first
+              It looks like you haven&apos;t run any AWS scans yet. Run your first
               scan to generate an AI-powered dashboard of your cloud
               infrastructure.
             </p>

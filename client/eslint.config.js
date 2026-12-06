@@ -9,7 +9,6 @@ export default [
   {
     ignores: ["dist/**", "node_modules/**"],
   },
-
   {
     files: ["**/*.{js,jsx}"],
 
@@ -58,4 +57,21 @@ export default [
       ],
     },
   },
+
+  // Context modules legitimately export both providers and hooks.
+  {
+    files: ["src/context/**/*.jsx"],
+    rules: {
+      "react-refresh/only-export-components": "off",
+    },
+  },
+
+  // React Three Fiber uses Three.js JSX properties, not DOM properties.
+  {
+    files: ["src/pages/Landing/canvas/NetworkGlobe.jsx"],
+    rules: {
+      "react/no-unknown-property": "off",
+    },
+  },
 ];
+
