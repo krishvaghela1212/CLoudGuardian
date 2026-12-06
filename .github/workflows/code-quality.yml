@@ -1,0 +1,63 @@
+
+name: Code Quality
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  code-quality:
+    name: Code Quality - ${{ matrix.project }}
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: frontend
+            working-directory: ./client
+            lock-file: client/package-lock.json
+
+          - project: backend
+            working-directory: ./server
+            lock-file: server/package-lock.json
+
+    steps:
+      # Step 1: Checkout repository
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # Step 2: Setup Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ${{ matrix.lock-file }}
+
+      # Step 3: Install dependencies
+      - name: Install Dependencies
+        working-directory: ${{ matrix.working-directory }}
+        run: npm ci
+
+      # Step 4: Run ESLint
+      - name: Run ESLint
+        working-directory: ${{ matrix.working-directory }}
+        run: npm run lint
+
+      # Step 5: Frontend production build
+      - name: Frontend Production Build
+        if: matrix.project == 'frontend'
+        working-directory: ./client
+        run: npm run build
+
+      # Step 6: Backend JavaScript syntax validation
+      - name: Backend Syntax Validation
+        if: matrix.project == 'backend'
+        working-directory: ./server
+        run: |
+          find . -path './node_modules' -prune -o \
+            -type f -name '*.js' -print0 |
+            xargs -0 -r -n1 node --check
