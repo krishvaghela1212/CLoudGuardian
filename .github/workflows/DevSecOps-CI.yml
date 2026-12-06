@@ -32,3 +32,13 @@ jobs:
       security-events: write
       actions: read
     uses: ./.github/workflows/codeQL-scan.yml
+
+
+  # Stage 4: Dependency Scanning
+  dependency_scan:
+    name: Dependency Scanning
+    needs:
+      - secret_scan
+      - codeql_scan
+    uses: ./.github/workflows/dependency-scan.yml
+
