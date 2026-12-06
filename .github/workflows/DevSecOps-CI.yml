@@ -1,0 +1,34 @@
+
+name: CloudGuardian AI - DevSecOps CI
+
+on:
+  push:
+    branches:
+      - RIYA
+
+permissions:
+  contents: read
+
+jobs:
+
+  # Stage 1: Code Quality
+  code_quality:
+    name: Code Quality
+    uses: ./.github/workflows/code-quality.yml
+
+  # Stage 2: Secret Scanning
+  secret_scan:
+    name: Secret Scanning
+    needs: code_quality
+    uses: ./.github/workflows/secret-scan.yml
+    secrets: inherit
+
+  # Stage 3: CodeQL SAST
+  codeql_scan:
+    name: CodeQL SAST
+    needs: code_quality
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    uses: ./.github/workflows/codeQL-scan.yml
