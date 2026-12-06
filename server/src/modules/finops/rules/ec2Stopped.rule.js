@@ -1,6 +1,6 @@
 'use strict';
 
-const { THRESHOLDS } = require('../constants/thresholds');
+
 const { buildFinding } = require('../utils/findingBuilder');
 
 /**

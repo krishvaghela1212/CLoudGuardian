@@ -1,4 +1,4 @@
-exports.errorHandler = (err, req, res, next) => {
+exports.errorHandler = (err, req, res, _next) => {
   let error = { ...err };
   error.message = err.message;
 

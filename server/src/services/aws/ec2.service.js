@@ -1,5 +1,5 @@
 const { DescribeRegionsCommand } = require('@aws-sdk/client-ec2');
-const { DescribeInstancesCommand, DescribeInstanceStatusCommand } = require('@aws-sdk/client-ec2');
+const { DescribeInstancesCommand } = require('@aws-sdk/client-ec2');
 const logger = require('../../utils/logger');
 
 /**

@@ -8,7 +8,7 @@ const awsRoutes = require('./src/routes/aws.routes');
 const copilotRoutes = require('./src/routes/copilot.routes');
 const reportRoutes = require('./src/routes/report.routes');
 const cloudConnectionRoutes = require('./src/routes/cloudConnection.routes');
-const logger = require('./src/utils/logger');
+
 
 // Connect to database
 connectDB();

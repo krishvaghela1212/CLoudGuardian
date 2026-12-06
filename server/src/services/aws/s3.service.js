@@ -1,4 +1,4 @@
-const { ListBucketsCommand, GetBucketLocationCommand, GetBucketAclCommand } = require('@aws-sdk/client-s3');
+const { ListBucketsCommand, GetBucketLocationCommand } = require('@aws-sdk/client-s3');
 const logger = require('../../utils/logger');
 
 /**

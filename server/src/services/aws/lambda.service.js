@@ -1,4 +1,4 @@
-const { ListFunctionsCommand, GetFunctionConcurrencyCommand } = require('@aws-sdk/client-lambda');
+const { ListFunctionsCommand } = require('@aws-sdk/client-lambda');
 const logger = require('../../utils/logger');
 
 /**
