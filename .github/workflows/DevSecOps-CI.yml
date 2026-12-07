@@ -41,4 +41,13 @@ jobs:
       - secret_scan
       - codeql_scan
     uses: ./.github/workflows/dependency-scan.yml
+    
+    
+    # Stage 5: Docker Scanning
+  docker_scan:
+    name: Docker Scanning
+    needs:
+      - dependency_scan
+    uses: ./.github/workflows/docker-scan.yml
+    
 
