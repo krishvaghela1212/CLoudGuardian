@@ -49,5 +49,5 @@ jobs:
     needs:
       - dependency_scan
     uses: ./.github/workflows/docker-scan.yml
-    
+    secrets: inherit
 
